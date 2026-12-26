@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Les nombres français</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef4ff;
+  text-align: center;
+  padding: 15px;
+  color: #19345c;
+}
+.box {
+  background: white;
+  max-width: 450px;
+  margin: 25px auto;
+  padding: 25px;
+  border-radius: 22px;
+  box-shadow: 0 4px 15px #ccd5e5;
+}
+h1 { color: #2456a6; }
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 15px;
+  margin: 7px;
+  font-size: 20px;
+  cursor: pointer;
+}
+.speak { background: #2456a6; color: white; }
+.choice {
+  background: #e5edff;
+  width: 42%;
+  color: #19345c;
+}
+#message { font-size: 21px; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="box">
+<h1>🇫🇷 Les nombres</h1>
+<h2>De 1 à 30</h2>
+<p id="progress">Question 1 / 30</p>
+<h2>Écoute et choisis !</h2>
+<button class="speak" onclick="speak()">🔊 Écouter</button>
+<div id="choices"></div>
+<p id="message">Bonne chance !</p>
+<p>⭐ Score : <span id="score">0</span></p>
+<button class="speak" onclick="restart()">🔄 Recommencer</button>
+</div>
+
+<script>
+const numbers = [
+"zéro","un","deux","trois","quatre","cinq",
+"six","sept","huit","neuf","dix","onze",
+"douze","treize","quatorze","quinze","seize",
+"dix-sept","dix-huit","dix-neuf","vingt",
+"vingt et un","vingt-deux","vingt-trois",
+"vingt-quatre","vingt-cinq","vingt-six",
+"vingt-sept","vingt-huit","vingt-neuf","trente"
+];
+
+let questions = [];
+let index = 0;
+let score = 0;
+let answered = false;
+
+function shuffle(arr) {
+ return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function restart() {
+ questions = shuffle(Array.from({length:30}, (_,i)=>i+1));
+ index = 0;
+ score = 0;
+ answered = false;
+ document.getElementById("score").textContent = score;
+ showQuestion();
+}
+
+function speak() {
+ const utterance = new SpeechSynthesisUtterance(numbers[questions[index]]);
+ utterance.lang = "fr-FR";
+ utterance.rate = 0.85;
+ speechSynthesis.cancel();
+ speechSynthesis.speak(utterance);
+}
+
+function showQuestion() {
+ if(index >= questions.length) {
+  document.getElementById("choices").innerHTML = "";
+  document.getElementById("progress").textContent = "Terminé !";
+  document.getElementById("message").textContent =
+   "Bravo ! Ton score : " + score + " / 30";
+  return;
+ }
+
+ answered = false;
+ document.getElementById("progress").textContent =
+ "Question " + (index+1) + " / 30";
+ document.getElementById("message").textContent = "Écoute et choisis !";
+
+ let correct = questions[index];
+ let options = shuffle([
+  correct,
+  ...shuffle(Array.from({length:30},(_,i)=>i+1)
+  .filter(n=>n!==correct)).slice(0,2)
+ ]);
+
+ document.getElementById("choices").innerHTML =
+ options.map(n=>`<button class="choice" onclick="check(${n})">${n}</button>`).join("");
+}
+
+function check(n) {
+ if(answered) return;
+ answered = true;
+
+ if(n === questions[index]) {
+  score++;
+  document.getElementById("message").textContent = "✅ Bravo ! Très bien !";
+ } else {
+  document.getElementById("message").textContent =
+   "❌ La bonne réponse est : " + questions[index];
+ }
+
+ document.getElementById("score").textContent = score;
+
+ setTimeout(()=>{
+  index++;
+  showQuestion();
+ },1300);
+}
+
+restart();
+</script>
+</body>
+</html>
